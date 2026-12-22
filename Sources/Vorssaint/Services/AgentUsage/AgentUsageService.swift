@@ -3,7 +3,6 @@
 
 import Combine
 import Foundation
-import Network
 
 /// Reads Claude Code, Codex and GitHub Copilot usage from local session logs, and
 /// OpenCode usage from its database, while the AI section is on, along with
@@ -91,7 +90,6 @@ final class AgentUsageService: ObservableObject {
     private var watchedRoots: [AgentLogRoot] = []
     private var poller: DispatchSourceTimer?
     private var polling = false
-    private var network: NWPathMonitor?
     /// When the Mac lost its network, and the uptime then, which leaves out
     /// sleep; nil while it has one.
     private var offlineSince: (date: Date, uptime: TimeInterval)?
@@ -218,8 +216,6 @@ final class AgentUsageService: ObservableObject {
             watcher?.stop()
             watcher = nil
             watchedRoots = []
-            network?.cancel()
-            network = nil
             offlineSince = nil
             store = AgentUsageStore()
             cursors.removeAll()
@@ -500,26 +496,8 @@ final class AgentUsageService: ObservableObject {
     /// first and waits while the island is away, ends the turns once the
     /// Mac stays offline. The main thread hears it too, and starts no limits
     /// check meanwhile. Runs on `queue`.
-    private func watchNetwork() {
-        guard network == nil else { return }
-        let monitor = NWPathMonitor()
-        monitor.pathUpdateHandler = { [weak self] path in
-            guard let self, self.readerSession >= 0 else { return }
-            let online = path.status == .satisfied
-            if online {
-                self.offlineSince = nil
-            } else if self.offlineSince == nil {
-                self.offlineSince = (Date(), ProcessInfo.processInfo.systemUptime)
-            }
-            let session = self.readerSession
-            DispatchQueue.main.async {
-                guard self.running, self.session == session else { return }
-                self.networkChanged(online: online)
-            }
-        }
-        monitor.start(queue: queue)
-        network = monitor
-    }
+    /// InnoTools: the agents page is gone, so nothing watches the network.
+    private func watchNetwork() {}
 
     /// The logs whose turn waits on a shell command of its own; a subagent's
     /// commands are not counted. Runs on `queue`.

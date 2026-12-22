@@ -2405,7 +2405,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSW
         if showWhatsNewIfNeeded() { return }
         if showUpdateHighlightsIfNeeded() { return }
         if !AppInfo.isBeta {
-            if showSupportUpdateIntroIfNeeded() { return }
             if showUpdateShowcaseIntroIfNeeded() { return }
         }
         showBrightnessUpdatePromptIfNeeded()

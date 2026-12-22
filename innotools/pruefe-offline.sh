@@ -3,8 +3,8 @@
 # Aufruf: pruefe-offline.sh <App>
 set -euo pipefail
 APP="$1"
-VERBOTEN='NSURLSession|NSURLConnection|NSURLDownload|NSMutableURLRequest|NSURLRequest|URLRequestV|URLSession|_nw_|CFHTTP|CFReadStreamCreateForHTTP|CFSocket|CFStreamCreatePairWith|CFHost|WKWebView|DNSService|NSNetService|_getaddrinfo|_gethostby|_socket$|_connect$|_connectx$|_sendto$|_sendmsg$|_res_9_'
-ADRESSEN='screenshots\.vorssaint\.com|screenshots\.innotools|raw\.githubusercontent\.com/(vorssaint|innotools)|speed\.cloudflare\.com|api\.github\.com'
+VERBOTEN='NSURLSession|NSURLConnection|NSURLDownload|NSMutableURLRequest|NSURLRequest|URLRequestV|URLSession|_nw_|s7Network|NWPath|CFHTTP|CFReadStreamCreateForHTTP|CFSocket|CFStreamCreatePairWith|CFHost|WKWebView|DNSService|NSNetService|_getaddrinfo|_gethostby|_socket$|_connect$|_connectx$|_sendto$|_sendmsg$|_res_9_'
+ADRESSEN='screenshots\.vorssaint\.com|screenshots\.innotools|raw\.githubusercontent\.com/(vorssaint|innotools)|innotools\.com|/innotools|speed\.cloudflare\.com|api\.github\.com'
 fehler=0; anzahl=0
 while IFS= read -r datei; do
     /usr/bin/file -b "$datei" | grep -q 'Mach-O' || continue

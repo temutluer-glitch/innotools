@@ -13,7 +13,7 @@ if (wurzel / ".git").exists():
 
 # Urheberangaben und Links auf das Original bleiben stehen (GPL-3.0).
 GESCHUETZT = ["Copyright (C) 2026 Vorssaint", "© 2026 Vorssaint", "Fassung von Vorssaint",
-              "github.com/vorssaint/vorssaint-utils"]
+              "github.com/vorssaint/vorssaint-utils", "vorssaint.com", "buymeacoffee.com/vorssaint", "x.com/vorssaint"]
 ERSETZEN = [("com.vorssaint.utils", "de.innosolv.innotools"), ("com.vorssaint", "de.innosolv.innotools"),
             ("VORSSAINT", "INNOTOOLS"), ("Vorssaint", "InnoTools"), ("vorssaint", "innotools")]
 AUSLASSEN = {"CHANGELOG.md", "LICENSE", "TRADEMARKS.md"}

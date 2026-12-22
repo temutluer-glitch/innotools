@@ -45,7 +45,7 @@ enum RecordingSharingSupport {
         let audioBitRate: Int
     }
 
-    static let productionEndpoint = URL(string: "https://screenshots.vorssaint.com")!
+    static let productionEndpoint = URL(string: "https://example.invalid")!
     static let developerBundleIdentifier = "com.vorssaint.utils.dev"
     /// Leaves transport headroom below the public 100 MB request ceiling.
     static let maximumUploadBytes = 96_000_000
