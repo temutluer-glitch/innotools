@@ -31,7 +31,6 @@ struct GeneralSettings: View {
                 if AppFeature.keepAwake.isAvailable {
                     shortcutCard
                 }
-                feedbackCard
             }
             .frame(maxWidth: 760)
             .frame(maxWidth: .infinity)

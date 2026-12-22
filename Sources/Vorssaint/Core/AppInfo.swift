@@ -7,6 +7,8 @@ import Foundation
 enum AppInfo {
     static let name = "Vorssaint"
     static let copyright = "© 2026 Vorssaint"
+    /// GPL-3.0 asks modified versions to say so.
+    static let modificationNotice = "Private, geänderte Fassung von Vorssaint 3.4.7 (GPL-3.0). Ohne Internetzugriff, ohne automatische Updates."
     static let websiteURL = URL(string: "https://vorssaint.com")!
     static let repositoryURL = URL(string: "https://github.com/vorssaint/vorssaint-utils")!
     static let coffeeURL = URL(string: "https://buymeacoffee.com/vorssaint")!

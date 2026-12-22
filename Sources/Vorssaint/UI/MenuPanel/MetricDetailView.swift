@@ -164,9 +164,6 @@ struct MetricDetailView: View {
         VStack(alignment: .leading, spacing: 10) {
             summaryCard
             detailCard
-            if kind == .network {
-                speedTestCard
-            }
             if kind.processKind != nil {
                 processCard
             }

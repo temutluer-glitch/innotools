@@ -46,19 +46,6 @@ final class AppUpdatesService: ObservableObject {
     @Published private(set) var lastError: String?
 
     private let workQueue = DispatchQueue(label: "com.vorssaint.appupdates", qos: .utility)
-    private lazy var lookupSession: URLSession = {
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.timeoutIntervalForRequest = 10
-        configuration.timeoutIntervalForResource = 20
-        return URLSession(configuration: configuration)
-    }()
-    private lazy var catalogSession: URLSession = {
-        let configuration = URLSessionConfiguration.default
-        configuration.requestCachePolicy = .useProtocolCachePolicy
-        configuration.timeoutIntervalForRequest = 10
-        configuration.timeoutIntervalForResource = 20
-        return URLSession(configuration: configuration)
-    }()
     private var timer: Timer?
     private var wakeObserver: NSObjectProtocol?
     private var scanGeneration = 0
@@ -413,35 +400,8 @@ final class AppUpdatesService: ObservableObject {
             completion([:])
             return
         }
-        let groups = Dictionary(grouping: candidates) { preferStoreIDs && $0.storeID != nil }
-        var merged: [String: AppUpdatesSupport.StoreEntry] = [:]
-        let group = DispatchGroup()
-        let lock = NSLock()
-
-        for (useIDs, apps) in groups {
-            for start in stride(from: 0, to: apps.count, by: AppUpdatesSupport.storeLookupBatchSize) {
-                let batch = Array(apps[start..<min(start + AppUpdatesSupport.storeLookupBatchSize, apps.count)])
-                let lookup = useIDs
-                    ? AppUpdatesSupport.storeIDLookupURL(ids: batch.compactMap(\.storeID), country: country)
-                    : AppUpdatesSupport.storeLookupURL(bundleIDs: batch.map(\.bundleID), country: country)
-                guard let url = lookup else { continue }
-                guard mayQuery() else { break }
-                group.enter()
-                lookupSession.dataTask(with: url) { data, response, error in
-                    defer { group.leave() }
-                    let body = error == nil ? data : nil
-                    let statusCode = (response as? HTTPURLResponse)?.statusCode
-                    let entries = useIDs
-                        ? AppUpdatesSupport.storeMetadataResponse(body, statusCode: statusCode)
-                        : AppUpdatesSupport.storeLookupResponse(body, statusCode: statusCode)
-                    lock.lock()
-                    merged.merge(entries) { _, new in new }
-                    lock.unlock()
-                }.resume()
-            }
-        }
-
-        group.notify(queue: workQueue) { completion(merged) }
+        // InnoTools: no store is asked.
+        completion([:])
     }
 
     // MARK: - Online catalog source
@@ -565,23 +525,7 @@ final class AppUpdatesService: ObservableObject {
             }
         }
 
-        var request = URLRequest(url: AppUpdatesSupport.onlineCatalogURL)
-        if forceRefresh { request.cachePolicy = .reloadIgnoringLocalCacheData }
-        catalogSession.dataTask(with: request) { [weak self] data, response, _ in
-            guard let self else { return }
-            let statusCode = (response as? HTTPURLResponse)?.statusCode
-            self.workQueue.async {
-                guard mayQuery(), let entries = AppUpdatesSupport.parseOnlineCatalogResponse(
-                    data, statusCode: statusCode) else {
-                    completion(SourceResult(items: [], available: false, uncheckedApps: candidates))
-                    return
-                }
-                self.onlineCatalogCache = (Date(), entries)
-                completion(self.onlineResult(candidates: candidates,
-                                             catalog: entries,
-                                             operatingSystemVersion: operatingSystemVersion))
-            }
-        }.resume()
+        completion(SourceResult(items: [], available: false, uncheckedApps: candidates))
     }
 
     private func onlineResult(candidates: [AppUpdatesSupport.InstalledApp],

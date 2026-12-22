@@ -10,6 +10,12 @@ enum NotchModule: String, CaseIterable, Identifiable {
     case controls, mixer, music, clipboard, captures, files, system, tools, calendar, notifications, timer, camera, downloads, scratchpad, agents, watch
     var id: String { rawValue }
 
+    /// InnoTools: the AI agents page is gone.
+    static let allCases: [NotchModule] = [
+        .controls, .mixer, .music, .clipboard, .captures, .files, .system, .tools, .calendar, .notifications,
+        .timer, .camera, .downloads, .scratchpad, .watch,
+    ]
+
     var symbol: String {
         switch self {
         case .controls: return "slider.horizontal.3"

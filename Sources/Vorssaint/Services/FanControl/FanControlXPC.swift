@@ -8,7 +8,7 @@ import CryptoKit
 #endif
 
 enum FanControlIdentifiers {
-    static let teamID = "3D485NHW29"
+    static let teamID = "N5QKANW6QY"
 
     #if VORSSAINT_DEVELOPMENT
     static let appBundleID = "com.vorssaint.utils.dev"

@@ -29,7 +29,7 @@ final class NotchBrowserArtwork {
     private var wanted: String?
     private var inFlight: String?
     private var generation = UUID()
-    private var downloadSession: URLSession?
+    private var downloadSession: NotchBrowserArtworkDownload?
     /// The YouTube tabs of the last session file read, or nil when it could
     /// not be read, so an attempt that finds the same file unchanged decodes
     /// nothing. Every other tab is dropped as the file is read, and these go
@@ -60,7 +60,7 @@ final class NotchBrowserArtwork {
         guard let playback, let key = NotchBrowserArtworkSupport.lookupKey(for: playback),
               let bundle = playback.track.appBundleIdentifier,
               let title = playback.track.title else { return cancel() }
-        var previous: URLSession?
+        var previous: NotchBrowserArtworkDownload?
         let requested = lock.withLock { () -> UUID? in
             wanted = key
             guard inFlight != key else { return nil }
@@ -87,7 +87,7 @@ final class NotchBrowserArtwork {
     /// Stops the download too. A late reply cannot continue a cancelled lookup,
     /// even when the same track has already started a new one.
     func cancel() {
-        let previous = lock.withLock { () -> URLSession? in
+        let previous = lock.withLock { () -> NotchBrowserArtworkDownload? in
             generation = UUID()
             wanted = nil
             inFlight = nil
@@ -273,53 +273,12 @@ final class NotchBrowserArtwork {
     }
 }
 
-/// A single ephemeral request with no cookies or cache, bounded while bytes
-/// arrive. The delegate refuses redirects, so a request only ever reaches the
-/// host it names, whether YouTube's thumbnails, Apple's search or Apple's artwork.
-private final class NotchBrowserArtworkDownload: NSObject, URLSessionDataDelegate {
-    private var data = Data()
-    private var accepted = false
-    private let completion: (Data?) -> Void
-    private init(completion: @escaping (Data?) -> Void) { self.completion = completion }
-
-    static func load(_ url: URL, accept: String, completion: @escaping (Data?) -> Void) -> URLSession {
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.timeoutIntervalForRequest = 10
-        configuration.timeoutIntervalForResource = 15
-        configuration.urlCache = nil
-        configuration.urlCredentialStorage = nil
-        configuration.httpCookieStorage = nil
-        configuration.httpShouldSetCookies = false
-        configuration.httpAdditionalHeaders = ["User-Agent": "Vorssaint", "Accept": accept]
-        let delegate = NotchBrowserArtworkDownload(completion: completion)
-        let session = URLSession(configuration: configuration, delegate: delegate, delegateQueue: nil)
-        session.dataTask(with: url).resume()
-        session.finishTasksAndInvalidate()
-        return session
+/// InnoTools downloads no covers.
+private final class NotchBrowserArtworkDownload {
+    static func load(_ url: URL, accept: String, completion: @escaping (Data?) -> Void) -> NotchBrowserArtworkDownload {
+        DispatchQueue.global(qos: .utility).async { completion(nil) }
+        return NotchBrowserArtworkDownload()
     }
 
-    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
-                    completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
-        accepted = (response as? HTTPURLResponse)?.statusCode == 200
-            && response.expectedContentLength <= NotchBrowserArtworkSupport.maximumArtworkBytes
-        completionHandler(accepted ? .allow : .cancel)
-    }
-
-    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive chunk: Data) {
-        guard accepted, chunk.count <= NotchBrowserArtworkSupport.maximumArtworkBytes - data.count else {
-            accepted = false
-            dataTask.cancel()
-            return
-        }
-        data.append(chunk)
-    }
-
-    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
-                    newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
-        completionHandler(nil)
-    }
-
-    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-        completion(error == nil && accepted ? data : nil)
-    }
+    func invalidateAndCancel() {}
 }

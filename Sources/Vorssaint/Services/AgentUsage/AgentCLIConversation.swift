@@ -13,6 +13,8 @@ class AgentCLIConversation {
     /// Far above any answer here; a server that writes more is not one.
     private static let maximumBuffer = 4 << 20
 
+    private static let isAllowed = false
+
     private let process = Process()
     private let input = Pipe()
     private let output = Pipe()
@@ -28,6 +30,8 @@ class AgentCLIConversation {
           cancellation: BoundedProcessCancellation? = nil) {
         self.cancellation = cancellation
         deadline = .now() + timeout
+        // InnoTools starts no agent tool: those talk to the internet.
+        guard Self.isAllowed else { return nil }
         process.executableURL = executable
         process.arguments = arguments
         process.environment = environment

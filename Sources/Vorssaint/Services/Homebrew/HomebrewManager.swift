@@ -49,12 +49,6 @@ final class HomebrewManager: ObservableObject {
     private let detectBrewPath: () -> String?
     private let processForCommand: (HomebrewCommand) -> Process
     private let scheduleCleanup: (TimeInterval, DispatchWorkItem) -> Void
-    private lazy var analyticsSession: URLSession = {
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.timeoutIntervalForRequest = 6
-        configuration.timeoutIntervalForResource = 8
-        return URLSession(configuration: configuration)
-    }()
 
     var isBusy: Bool {
         isLoadingInstalled || isSearching || isLoadingDetails || operation != nil
@@ -82,7 +76,7 @@ final class HomebrewManager: ObservableObject {
 
     private convenience init() {
         self.init(detectBrewPath: {
-            HomebrewCommandBuilder.candidatePaths.first { FileManager.default.isExecutableFile(atPath: $0) }
+            nil // InnoTools never runs brew, which downloads from the internet.
         }, processForCommand: HomebrewManager.makeProcess, scheduleCleanup: { delay, item in
             DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: item)
         })
@@ -559,21 +553,6 @@ final class HomebrewManager: ObservableObject {
             applyPopularityToCurrentSearch(kind: kind)
             return
         }
-        guard !popularityLoads.contains(kind) else { return }
-        popularityLoads.insert(kind)
-        isLoadingPopularity = true
-        let url = HomebrewAnalytics.url(kind: kind)
-        analyticsSession.dataTask(with: url) { [weak self] data, _, _ in
-            DispatchQueue.main.async {
-                guard let self else { return }
-                self.popularityLoads.remove(kind)
-                self.isLoadingPopularity = !self.popularityLoads.isEmpty
-                guard let data,
-                      let values = try? HomebrewAnalytics.parse(data, kind: kind) else { return }
-                self.popularityCache[kind] = PopularityCacheEntry(values: values, fetchedAt: Date())
-                self.applyPopularityToCurrentSearch(kind: kind)
-            }
-        }.resume()
     }
 
     private func applyPopularityToCurrentSearch(kind: HomebrewPackageKind) {

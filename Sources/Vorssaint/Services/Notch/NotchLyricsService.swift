@@ -14,7 +14,7 @@ final class NotchLyricsService: ObservableObject {
     var offset: Double { memory.offset }
     private var track: NotchMusicIdentity? { memory.track }
     private var spotifyStart: SpotifyStart?
-    private var session: URLSession?
+    private var session: NotchLyricsDownload?
     private var generation = UUID()
     private var visible = false
     private var online = false
@@ -406,61 +406,13 @@ final class NotchLyricsService: ObservableObject {
     }
 }
 
-/// An ephemeral request, bounded while bytes arrive. Redirects are refused
-/// so track metadata can only reach the hosts disclosed by the opt-in control.
-private final class NotchLyricsDownload: NSObject, URLSessionDataDelegate {
-    private var data = Data()
-    private var accepted = false
-    private var status: Int?
-    private let completion: (NotchLyricsDownloadResult) -> Void
-    private let maximumBytes: Int
-    private init(maximumBytes: Int, completion: @escaping (NotchLyricsDownloadResult) -> Void) {
-        self.maximumBytes = maximumBytes
-        self.completion = completion
+/// InnoTools looks up no lyrics online. Every request ends as a failed one.
+private final class NotchLyricsDownload {
+    static func load(_ url: URL, maximumBytes: Int = NotchLyricsSupport.maximumBytes,
+                     completion: @escaping (NotchLyricsDownloadResult) -> Void) -> NotchLyricsDownload {
+        DispatchQueue.global(qos: .utility).async { completion(.failed) }
+        return NotchLyricsDownload()
     }
 
-    static func load(_ url: URL, maximumBytes: Int = NotchLyricsSupport.maximumBytes, completion: @escaping (NotchLyricsDownloadResult) -> Void) -> URLSession {
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.timeoutIntervalForRequest = 10
-        configuration.timeoutIntervalForResource = 15
-        configuration.urlCache = nil
-        configuration.urlCredentialStorage = nil
-        configuration.httpCookieStorage = nil
-        configuration.httpShouldSetCookies = false
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "Developer"
-        configuration.httpAdditionalHeaders = ["User-Agent": "Vorssaint/\(version) (https://github.com/vorssaint/vorssaint-utils)", "Accept": "application/json"]
-        let delegate = NotchLyricsDownload(maximumBytes: maximumBytes, completion: completion)
-        let session = URLSession(configuration: configuration, delegate: delegate, delegateQueue: nil)
-        session.dataTask(with: url).resume()
-        session.finishTasksAndInvalidate()
-        return session
-    }
-
-    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
-                    completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
-        status = (response as? HTTPURLResponse)?.statusCode
-        accepted = status == 200 && response.expectedContentLength <= maximumBytes
-        completionHandler(accepted ? .allow : .cancel)
-    }
-
-    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive chunk: Data) {
-        guard accepted, chunk.count <= maximumBytes - data.count else {
-            accepted = false
-            dataTask.cancel()
-            return
-        }
-        data.append(chunk)
-    }
-
-    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
-                    newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
-        completionHandler(nil)
-    }
-
-    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-        if error == nil && accepted { completion(.payload(data)) }
-        else if status == 404 { completion(.missing) }
-        else if let status, (500...599).contains(status) { completion(.serviceUnavailable) }
-        else { completion(.failed) }
-    }
+    func invalidateAndCancel() {}
 }

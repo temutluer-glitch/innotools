@@ -742,7 +742,6 @@ struct AboutSettings: View {
                 aboutContent
             }
 
-            UpdatesView()
         }
         .formStyle(.grouped)
     }
@@ -786,8 +785,11 @@ struct AboutSettings: View {
                 Button(l10n.s.reviewHighlights) {
                     appDelegate()?.showUpdateHighlights(isReview: true)
                 }
-                Link(l10n.s.viewOnGitHub, destination: AppInfo.repositoryURL)
             }
+            Text(AppInfo.modificationNotice)
+                .font(.caption)
+                .multilineTextAlignment(.center)
+                .foregroundStyle(.secondary)
             Text(AppInfo.copyright)
                 .font(.caption2)
                 .foregroundStyle(.tertiary)

@@ -35,6 +35,27 @@ enum AppFeature: String, CaseIterable {
     // System monitor, one entry per metric family (temperatures live with
     // their parent metric: CPU temp with CPU, battery temp with power).
     case monitorCPU, monitorGPU, monitorMemory, monitorNetwork, monitorDisk, monitorPower, connectedDevices, fanControl
+
+    /// InnoTools: only the features listed here exist for the app. The ones
+    /// that need the internet (homebrew, appUpdates, notchLyrics, notchAgents)
+    /// are left out, and a feature that a later upstream version adds stays
+    /// hidden until it has been reviewed and is added to this list by hand.
+    static let allCases: [AppFeature] = [
+        .switcher, .dockPreview, .dockClick, .windowMaximizer, .windowLayout, .autoQuit, .spacesOrder,
+        .scrollInverter, .scrollHorizontal, .scrollZoom, .focusFollowsMouse, .smoothScroll, .linearScroll,
+        .scrollSpeed, .mouseAcceleration, .mouseNavigation, .mouseButtonShortcuts, .middleClick,
+        .mouseClickDebounce, .keyboardDebounce, .textSnippets, .superKey, .quitWindowProtection,
+        .clipboardHistory, .pastePlain, .finderCutPaste, .finderRename, .finderNewFile, .shelf, .urlCleaner,
+        .diskImageInstaller, .mixer, .soundOutputSwitcher, .audioPriority, .micMute, .musicBlock, .keepAwake,
+        .brightness, .extraBrightness, .bluetoothSleep, .quickLauncher, .quickToggles, .quitApps,
+        .colorPicker, .screenOCR, .cleaningMode, .mediaTools, .cleaner, .uninstaller, .screenshot,
+        .cameraPreview, .radialMenu, .scratchpad, .commandBar, .screenRecorder, .wallpaper, .killProcess,
+        .portManager, .notch, .notchCalendar, .notchNotifications, .notchGestures, .notchTimer,
+        .notchAccessories, .notchQueue, .notchLiveEqualizer, .notchDownloads, .notchWatch, .notchMascot,
+        .monitorCPU, .monitorGPU, .monitorMemory, .monitorNetwork, .monitorDisk, .monitorPower,
+        .connectedDevices, .fanControl,
+    ]
+    static let reviewed = Set(allCases)
 }
 
 /// Hub sections, in display order.
@@ -227,7 +248,7 @@ extension AppFeature {
     }
 
     func isAvailable(in defaults: UserDefaults) -> Bool {
-        defaults.bool(forKey: availabilityKey)
+        Self.reviewed.contains(self) && defaults.bool(forKey: availabilityKey)
     }
 
     /// The feature's own enable keys; any one being true means the feature is
@@ -619,7 +640,7 @@ extension AppFeature {
     static func activeFeatures(using permission: AppPermission,
                                defaults: UserDefaults = .standard) -> [AppFeature] {
         activeFeatures(using: permission,
-                       isAvailable: { defaults.bool(forKey: $0.availabilityKey) },
+                       isAvailable: { $0.isAvailable(in: defaults) },
                        boolFor: { defaults.bool(forKey: $0) },
                        stringFor: { defaults.string(forKey: $0) },
                        dataFor: { defaults.data(forKey: $0) })

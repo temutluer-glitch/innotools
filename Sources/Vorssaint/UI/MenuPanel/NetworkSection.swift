@@ -79,10 +79,14 @@ struct NetworkSection: View {
         }
     }
 
-    private enum Block: String, PanelOrderItem { case speed, apps, totals, addresses, test }
+    private enum Block: String, PanelOrderItem {
+        case speed, apps, totals, addresses, test
+        // InnoTools: no speed test.
+        static let allCases: [Block] = [.speed, .apps, .totals, .addresses]
+    }
 
     private var visibleBlocks: [Block] {
-        orderedBlocks.filter(isVisible)
+        orderedBlocks.filter { $0 != .test && isVisible($0) }
     }
 
     private func blocks(editing: Bool) -> [Block] {

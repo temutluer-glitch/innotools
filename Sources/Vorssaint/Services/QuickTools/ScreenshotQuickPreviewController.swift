@@ -580,7 +580,8 @@ private struct ScreenshotQuickPreviewView: View {
         view.actionsOnly = true
         return view
     }
-    @AppStorage(DefaultsKey.screenshotSharingEnabled) private var sharingEnabled = true
+    /// InnoTools: no links on someone else's server.
+    private var sharingEnabled: Bool { false }
 
     var body: some View {
         if actionsOnly { actionBar }
