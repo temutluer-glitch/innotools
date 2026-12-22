@@ -16,7 +16,8 @@ Voraussetzung: Mac mit Apple-Chip, macOS 14 oder neuer.
 
 1. In diesem Repo rechts auf **Releases** klicken und die Datei `InnoTools-….zip` laden.
 2. ZIP doppelklicken und `InnoTools` in den Ordner **Programme** ziehen.
-3. `InnoTools` öffnen und nur die Funktionen einschalten, die gebraucht werden.
+3. `InnoTools` öffnen. Solange die App nicht von Apple beglaubigt ist, blockiert macOS den ersten Start: dann **Systemeinstellungen > Datenschutz & Sicherheit** öffnen, nach unten scrollen und bei InnoTools **Dennoch öffnen** klicken.
+4. Nur die Funktionen einschalten, die gebraucht werden.
 
 Ein Update läuft genauso: neue ZIP laden, alte App in **Programme** ersetzen. Einstellungen und Rechte bleiben erhalten.
 
