@@ -4,7 +4,7 @@
 # Danach: Unterschiede prüfen (siehe innotools/UPDATE.md), erst dann übernehmen.
 set -euo pipefail
 TAG="${1:?Version angeben, zum Beispiel v3.4.8}"
-[[ "$TAG" =~ '^v[0-9]+\.[0-9]+\.[0-9]+$' ]] || { echo "✗ Unerwartete Version: $TAG" >&2; exit 1; }
+[[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "✗ Unerwartete Version: $TAG" >&2; exit 1; }
 cd "$(dirname "$0")/.."
 [[ -z "$(git status --porcelain)" ]] || { echo "✗ Es gibt ungesicherte Änderungen." >&2; exit 1; }
 START="$(git branch --show-current)"
