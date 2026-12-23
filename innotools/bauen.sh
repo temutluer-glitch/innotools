@@ -19,7 +19,8 @@ APP="$QUELLE/build/stage/InnoTools.app"
 "$QUELLE/build/InnoTools" --selftest
 codesign --verify --deep --strict -R='identifier "de.innosolv.innotools" and anchor apple generic and certificate leaf[subject.OU] = "N5QKANW6QY"' "$APP"
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Contents/Info.plist")"
-ZIP="$AUSGABE/InnoTools-$VERSION.zip"
+# Fester Name ohne Version: Der Download-Link in der README zeigt darauf.
+ZIP="$AUSGABE/InnoTools.zip"
 if [[ -n "${NOTAR_PROFIL:-}" ]]; then
     ditto -c -k --keepParent "$APP" "$ZIP"
     xcrun notarytool submit "$ZIP" --keychain-profile "$NOTAR_PROFIL" --wait
@@ -29,4 +30,4 @@ if [[ -n "${NOTAR_PROFIL:-}" ]]; then
 fi
 ditto -c -k --keepParent "$APP" "$ZIP"
 (cd "$AUSGABE" && shasum -a 256 "$(basename "$ZIP")" | tee "$(basename "$ZIP").sha256")
-echo "✓ Fertig aus Stand $STAND: $ZIP"
+echo "✓ Fertig, Version $VERSION aus Stand $STAND: $ZIP"
